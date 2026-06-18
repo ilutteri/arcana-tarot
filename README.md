@@ -69,12 +69,6 @@ you pick.
 
 > If a provider blocks direct browser calls (CORS), try Groq or OpenRouter.
 
-## Host on GitHub Pages
-
-1. Push these files to a repo.
-2. **Settings → Pages →** deploy from `main` / root.
-3. Open the published URL. Done — the card draw works offline; only the
-   interpretation needs the network.
 
 ## Customising the reading
 
