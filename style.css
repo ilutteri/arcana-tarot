@@ -1,0 +1,173 @@
+/* ============================================================================
+   style.css — Arcana, a tarot oracle that runs as a console application.
+   One terminal window: a scrolling log + a prompt line. Monospace throughout,
+   near-black ground with aged-gold / violet accents.
+   ============================================================================ */
+
+:root {
+  --bg:          #0a0710;
+  --bg-2:        #120c1d;
+  --ink:         #e9ddc4;   /* parchment text */
+  --ink-dim:     #b3a88f;
+  --ink-faint:   #7d7361;
+  --gold:        #c9a84a;
+  --gold-bright: #e8c873;
+  --gold-deep:   #8a6d24;
+  --violet:      #7c5cc4;
+  --violet-glow: rgba(124, 92, 196, 0.35);
+  --danger:      #c96a5a;
+  --line:        rgba(201, 168, 74, 0.22);
+  --shadow:      0 24px 70px rgba(0, 0, 0, 0.6);
+  --mono:        ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 800px at 50% -10%, #1a1230 0%, transparent 60%),
+    radial-gradient(900px 700px at 100% 100%, #160e26 0%, transparent 55%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* constellation canvas behind the terminal */
+#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+/* -------------------------------------------------------- terminal window -- */
+.term {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(1000px, 96vw);
+  height: min(92vh, 920px);
+  margin: 3.5vh auto;
+  background: rgba(10, 7, 16, 0.82);
+  border: 1px solid var(--gold-deep);
+  border-radius: 7px;
+  box-shadow: var(--shadow), 0 0 70px rgba(124, 92, 196, 0.13);
+  backdrop-filter: blur(7px);
+  overflow: hidden;
+}
+/* fake title bar */
+.term::before {
+  content: '\25CF  \25CF  \25CF      arcana \2014 or\00E1culo de tarot';
+  display: block;
+  flex: none;
+  padding: 9px 15px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  background: linear-gradient(180deg, rgba(32, 23, 50, 0.92), rgba(18, 12, 28, 0.92));
+  border-bottom: 1px solid var(--line);
+}
+
+.log {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 18px 8px;
+}
+
+/* prompt line, pinned at the bottom */
+.prompt {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.28);
+}
+.ps1 { flex: none; color: var(--gold); }
+.cmd {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--ink);
+  font: inherit;
+  caret-color: var(--gold-bright);
+}
+
+/* --------------------------------------------------------------- log lines -- */
+.line { white-space: pre-wrap; overflow-wrap: anywhere; margin: 1px 0; }
+.line.echo   { color: var(--ink-dim); margin-top: 9px; }
+.line.echo b { color: var(--gold); font-weight: normal; }
+.line.muted  { color: var(--ink-faint); }
+.line.ok     { color: var(--gold-bright); }
+.line.warn   { color: var(--violet); }
+.line.err    { color: var(--danger); }
+.line.banner { color: var(--gold-bright); text-shadow: 0 0 14px rgba(201, 168, 74, 0.25); }
+.line a, .reading a { color: var(--gold); }
+
+/* interactive chooser menu */
+.menu { margin: 2px 0 7px; }
+.menu-item { white-space: pre; cursor: pointer; color: var(--ink-dim); padding: 1px 0; }
+.menu-item:hover { color: var(--gold-bright); }
+.menu-item.sel { color: var(--gold-bright); text-shadow: 0 0 8px var(--violet-glow); }
+
+/* card ASCII art / spread tableau */
+pre.art {
+  margin: 8px 0 10px;
+  color: var(--gold-bright);
+  line-height: 1.05;
+  font-size: 12px;
+  white-space: pre;
+  overflow-x: auto;
+  text-shadow: 0 0 5px var(--violet-glow);
+}
+pre.art::-webkit-scrollbar { height: 8px; }
+
+/* the streamed interpretation */
+.reading { margin: 8px 0 4px; color: var(--ink); }
+.reading p { margin: 0 0 0.85em; }
+.reading p:last-child { margin-bottom: 0; }
+.reading strong { color: var(--gold-bright); font-weight: 600; }
+.reading em { color: var(--ink-dim); font-style: italic; }
+.reading h3 {
+  color: var(--gold);
+  font-size: 1em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 1.1em 0 0.4em;
+}
+
+/* streaming caret */
+.cursor::after { content: '\2588'; color: var(--gold); margin-left: 1px; animation: blink 1.05s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.error-box {
+  border: 1px solid rgba(201, 106, 90, 0.55);
+  background: rgba(70, 24, 20, 0.4);
+  color: #f0c0b4;
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 8px 0;
+}
+.error-box b { color: #f4d3c8; }
+
+/* scrollbar */
+.log::-webkit-scrollbar { width: 9px; }
+.log::-webkit-scrollbar-track { background: transparent; }
+.log::-webkit-scrollbar-thumb { background: var(--gold-deep); border-radius: 8px; }
+
+/* ------------------------------------------------------------- responsive -- */
+@media (max-width: 640px) {
+  body { font-size: 13px; }
+  .term { width: 100vw; height: 100dvh; margin: 0; border: none; border-radius: 0; }
+  pre.art { font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor::after { animation: none; }
+}
